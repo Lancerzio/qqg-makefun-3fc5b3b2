@@ -16,6 +16,14 @@ action.onclick=activate;
 function aim(e){const b=canvas.getBoundingClientRect();angle=Court.clamp(Math.atan2((e.clientY-b.top)*430/b.height-state.ball.y,Math.max(1,(e.clientX-b.left)*900/b.width-state.ball.x)),-1,1);}
 canvas.onpointermove=e=>{if(phase==='aim')aim(e);};canvas.onpointerdown=e=>{if(phase==='aim')aim(e);activate();};
 window.onkeydown = e => {
+  const jumps = {PageUp: -0.125, PageDown: 0.125};
+  if (Object.hasOwn(jumps, e.code)) {
+    if (phase === 'aim') {
+      e.preventDefault();
+      angle = Court.clamp(angle + jumps[e.code], -1, 1);
+    }
+    return;
+  }
   if (!['ArrowUp', 'ArrowDown', 'Space', 'Enter'].includes(e.code)) return;
   e.preventDefault();
   if (phase === 'aim' && e.code.startsWith('Arrow')) {
