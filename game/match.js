@@ -15,7 +15,16 @@ function activate(){if(phase==='end')reset();if(phase==='ready'){phase='aim';upd
 action.onclick=activate;
 function aim(e){const b=canvas.getBoundingClientRect();angle=Court.clamp(Math.atan2((e.clientY-b.top)*430/b.height-state.ball.y,Math.max(1,(e.clientX-b.left)*900/b.width-state.ball.x)),-1,1);}
 canvas.onpointermove=e=>{if(phase==='aim')aim(e);};canvas.onpointerdown=e=>{if(phase==='aim')aim(e);activate();};
-window.onkeydown=e=>{if(!['ArrowUp','ArrowDown','Space','Enter'].includes(e.code))return;e.preventDefault();if(phase==='aim' && e.code.startsWith('Arrow'))angle=Court.clamp(angle+(e.code==='ArrowUp'?-.025:.025),-1,1);else if(!e.repeat && ['Enter','Space'].includes(e.code))activate();};
+window.onkeydown = e => {
+  if (!['ArrowUp', 'ArrowDown', 'Space', 'Enter'].includes(e.code)) return;
+  e.preventDefault();
+  if (phase === 'aim' && e.code.startsWith('Arrow')) {
+    const step = e.shiftKey ? 0.005 : 0.025;
+    angle = Court.clamp(angle + (e.code === 'ArrowUp' ? -step : step), -1, 1);
+  } else if (!e.repeat && ['Enter', 'Space'].includes(e.code)) {
+    activate();
+  }
+};
 function tick(){
  frames++;if(phase==='ready'||phase==='end')return;
  seconds=Math.max(0,seconds-1/60);
