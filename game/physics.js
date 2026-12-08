@@ -14,7 +14,14 @@ const Court = (() => {
   }
   function step(s) {
     const b=s.ball, k=s.keeper;
-    const target = b.y;
+    // Read the approaching shot, including rebounds from the touchlines.
+    const arrival = (k.x-b.x)/b.vx;
+    let target = b.y;
+    if (Number.isFinite(arrival) && arrival>0) {
+      const span=394-36, distance=b.y-36+b.vy*arrival;
+      const folded=((distance%(2*span))+2*span)%(2*span);
+      target=36+Math.min(folded,2*span-folded);
+    }
     k.y += clamp(clamp(target,mid-opening+9,mid+opening-9)-k.y,-1.15,1.15);
     s.history.push([b.x,b.y]); if(s.history.length>16)s.history.shift();
     b.x+=b.vx; b.y+=b.vy; s.steps++;
